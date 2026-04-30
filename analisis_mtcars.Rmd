@@ -1,0 +1,144 @@
+---
+title: "Análisis Exploratorio del Dataset mtcars"
+author: "Jorge García"
+date: "2026-04-30"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    theme: cosmo
+    highlight: tango
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE
+)
+
+library(knitr)
+library(DT)
+library(ggplot2)
+library(dplyr)
+```
+
+# Introducción
+
+El objetivo de este documento es realizar un **análisis exploratorio de datos** utilizando el dataset *mtcars*, incluido por defecto en R.
+
+Este análisis permite observar algunas características importantes de los vehículos, como el consumo de combustible, la potencia, el número de cilindros y el peso.
+
+En concreto, se abordarán los siguientes puntos:
+
+1. Carga y revisión inicial del dataset.
+2. Presentación de los datos mediante una tabla estática con `kable`.
+3. Presentación de los datos mediante una tabla interactiva con `DT`.
+4. Creación de un gráfico para analizar la relación entre variables.
+5. Extracción de conclusiones básicas del análisis.
+
+# Análisis de datos
+
+## Carga del dataset
+
+El dataset `mtcars` está disponible directamente en R, por lo que no es necesario importar ningún archivo externo.
+
+```{r carga-datos}
+data("mtcars")
+
+df_mtcars <- mtcars
+
+head(df_mtcars)
+```
+
+## Descripción general del dataset
+
+El conjunto de datos `mtcars` contiene información sobre diferentes modelos de coches. Algunas de sus variables principales son:
+
+- `mpg`: millas por galón, indicador del consumo del vehículo.
+- `cyl`: número de cilindros.
+- `disp`: cilindrada.
+- `hp`: potencia del motor.
+- `wt`: peso del vehículo.
+- `gear`: número de marchas.
+
+A continuación, se muestra un resumen estadístico de las variables numéricas.
+
+```{r resumen-datos}
+summary(df_mtcars)
+```
+
+## Tabla estática con kable
+
+En esta sección se muestran las primeras filas del dataset utilizando una tabla estática creada con `kable()`.
+
+```{r tabla-kable}
+kable(
+  head(df_mtcars, 10),
+  caption = "Primeras 10 filas del dataset mtcars"
+)
+```
+
+## Tabla interactiva con DT
+
+La siguiente tabla permite explorar el dataset de forma interactiva. Se puede buscar, ordenar columnas y cambiar el número de filas visibles.
+
+```{r tabla-dt}
+datatable(
+  df_mtcars,
+  caption = "Tabla interactiva del dataset mtcars",
+  options = list(
+    pageLength = 10,
+    autoWidth = TRUE
+  )
+)
+```
+
+## Análisis por número de cilindros
+
+A continuación, se calcula el consumo medio (`mpg`) y la potencia media (`hp`) según el número de cilindros del vehículo.
+
+```{r analisis-cilindros}
+resumen_cilindros <- df_mtcars %>%
+  group_by(cyl) %>%
+  summarise(
+    consumo_medio = mean(mpg),
+    potencia_media = mean(hp),
+    peso_medio = mean(wt)
+  )
+
+kable(
+  resumen_cilindros,
+  caption = "Resumen de consumo, potencia y peso medio por número de cilindros",
+  digits = 2
+)
+```
+
+# Visualización de datos
+
+## Relación entre peso y consumo
+
+El siguiente gráfico muestra la relación entre el peso del coche (`wt`) y el consumo de combustible (`mpg`). Además, el color representa el número de cilindros.
+
+```{r grafico-dispersion}
+ggplot(df_mtcars, aes(x = wt, y = mpg, color = factor(cyl))) +
+  geom_point(size = 3) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Relación entre peso y consumo de combustible",
+    subtitle = "Dataset mtcars",
+    x = "Peso del vehículo",
+    y = "Millas por galón",
+    color = "Cilindros"
+  ) +
+  theme_minimal()
+```
+
+# Conclusiones
+
+A partir del análisis realizado, se pueden extraer las siguientes conclusiones:
+
+- Los vehículos con mayor peso tienden a tener un menor valor de `mpg`, lo que significa que consumen más combustible.
+- Los coches con más cilindros tienen mayor potencia media.
+- El dataset `mtcars` permite realizar un análisis sencillo sobre características técnicas de vehículos.
+- El gráfico generado con `ggplot2` ayuda a visualizar de forma rápida la relación entre peso, consumo y número de cilindros.
